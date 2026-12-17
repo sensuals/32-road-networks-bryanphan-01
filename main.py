@@ -1,11 +1,34 @@
 import os
 from bisect import insort
+from _json import make_scanner
 
 INF = 1 << 62
+TRANS = bytes.maketrans(b" \n\t\r", b",,,,")
+
+
+class _Ctx:
+    object_hook = None
+    object_pairs_hook = None
+    parse_int = int
+    parse_float = float
+    parse_constant = None
+    strict = True
+    memo = {}
+
+
+_scan = make_scanner(_Ctx())
 
 
 def solve(data):
-    it = map(int, data.split())
+    try:
+        # The C JSON scanner parses the whole integer stream about twice
+        # as fast as map(int, data.split()).
+        a = _scan("[" + data.rstrip().translate(TRANS).decode() + "]", 0)[0]
+    except Exception:
+        a = list(map(int, data.split()))
+    if not a:
+        return b""
+    it = iter(a)
     out = []
     for _ in range(next(it)):
         n, m, s = next(it), next(it), next(it)
